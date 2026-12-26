@@ -84,8 +84,17 @@
 			  }
 			}
 		  });
+		
+		const todayDay = now.getDay();
+        const weekDates = Array(7).fill("");
+		for (let d = 0; d <= 6; d++) {
+		  const diff = (d - todayDay + 7) % 7;
+		  const targetDate = new Date(now);
+		  targetDate.setDate(now.getDate() + diff);
+		  weekDates[d] = `${targetDate.getMonth() + 1}/${targetDate.getDate()}`;
+		}
 
-		  // 2. 組裝 HTML 表格
+        // 2. 組裝 HTML 表格
 		  let tableHtml = `
 			<table class="hours-table" style="width: 100%;">
 			  <tr>
@@ -110,32 +119,27 @@
 				11:50</td>
 		  `;
 
-		  // 上午列 (0~6)
-		  for (let d = 0; d <= 6; d++) {
-			if (!grid.morn[d] && !grid.aft[d]) {
-			  tableHtml += `<td rowspan="2" class="ic">休</td>`;
-			} else {
-			  tableHtml += `<td>${grid.morn[d] ? '○' : '休'}</td>`;
-			}
-		  }
 
-		  tableHtml += `
-			  </tr>
-			  <tr>
-				<td>14:00<br>~<br>17:00</td>
-		  `;
+        // 上午列 (0~6)
+        for (let d = 0; d <= 6; d++) {
+          if (!grid.morn[d] && !grid.aft[d]) {
+            // 🔥 全天公休：在「休」前面加上日期並換行
+            tableHtml += `<td rowspan="2" class="ic"><span style="font-size: 13px;">${weekDates[d]}</span><br>休</td>`;
+          } else {
+            tableHtml += `<td>${grid.morn[d] ? '○' : `<span style="font-size: 13px;">${weekDates[d]}</span><br>休`}</td>`;
+          }
+        }
 
-		  // 下午列 (0~6)
-		  for (let d = 0; d <= 6; d++) {
-			if (grid.morn[d] || grid.aft[d]) {
-			  tableHtml += `<td>${grid.aft[d] ? '○' : '休'}</td>`;
-			}
-		  }
+        tableHtml += `</tr><tr><td>14:00<br>~<br>17:00</td>`;
 
-		  tableHtml += `
-			  </tr>
-			</table>
-		  `;
+        // 下午列 (0~6)
+        for (let d = 0; d <= 6; d++) {
+          if (grid.morn[d] || grid.aft[d]) {
+            tableHtml += `<td>${grid.aft[d] ? '○' : `<span style="font-size: 13px;">${weekDates[d]}</span><br>休`}</td>`;
+          }
+        }
+        tableHtml += `</tr></table>`; 
+
 
 		  containerEl.innerHTML = tableHtml;
 
